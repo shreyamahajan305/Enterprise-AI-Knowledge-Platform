@@ -4,24 +4,26 @@ from app.generation import generate_answer
 
 
 def answer_question(question, top_k=3):
-    # Step 1: Load document chunks
+    # Load all documents and create chunks
     chunks = ingest_documents()
 
-    # Step 2: Retrieve candidate chunks
+    # Retrieve relevant chunks using semantic + keyword retrieval
     candidates = hybrid_retrieve(
         question,
         chunks,
         top_k=top_k
     )
 
-    # Step 3: Rerank candidates
+    # Rerank the retrieved candidates
+    # We keep the top 3 instead of only 1 so the LLM
+    # has enough relevant context to answer correctly.
     reranked_chunks = rerank_results(
         question,
         candidates,
-        top_k=1
+        top_k=3
     )
 
-    # Step 4: Generate answer using Qwen3
+    # Generate the final answer using the retrieved evidence
     answer = generate_answer(
         question,
         reranked_chunks
@@ -50,5 +52,6 @@ if __name__ == "__main__":
     print(result["answer"])
 
     print("\n========== SOURCES ==========")
+
     for source in result["sources"]:
         print("-", source)

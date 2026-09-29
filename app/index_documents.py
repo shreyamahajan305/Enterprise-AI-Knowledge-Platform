@@ -10,37 +10,47 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 client = QdrantClient(url="http://localhost:6333")
 COLLECTION_NAME = "enterprise_documents"
 
-chunks = ingest_documents()
 
-print("Total chunks:", len(chunks))
+def index_documents():
+    chunks = ingest_documents()
 
-texts = [chunk["chunk_text"] for chunk in chunks]
+    print("Total chunks:", len(chunks))
 
-embeddings = model.encode(texts)
+    if not chunks:
+        print("No documents found.")
+        return
 
-print("Generated embeddings:", len(embeddings))
-print("Embedding dimensions:", len(embeddings[0]))
+    texts = [chunk["chunk_text"] for chunk in chunks]
 
-points = []
+    embeddings = model.encode(texts)
 
-for index, chunk in enumerate(chunks):
-    points.append(
-        PointStruct(
-            id=index,
-            vector=embeddings[index].tolist(),
-            payload={
-                "chunk_id": chunk["chunk_id"],
-                "document_name": chunk["document_name"],
-                "chunk_text": chunk["chunk_text"]
-            }
+    print("Generated embeddings:", len(embeddings))
+    print("Embedding dimensions:", len(embeddings[0]))
+
+    points = []
+
+    for index, chunk in enumerate(chunks):
+        points.append(
+            PointStruct(
+                id=index,
+                vector=embeddings[index].tolist(),
+                payload={
+                    "chunk_id": chunk["chunk_id"],
+                    "document_name": chunk["document_name"],
+                    "chunk_text": chunk["chunk_text"]
+                }
+            )
         )
+
+    client.upsert(
+        collection_name=COLLECTION_NAME,
+        points=points
     )
 
-client.upsert(
-    collection_name=COLLECTION_NAME,
-    points=points
-)
+    print("Documents indexed successfully")
 
-print("Documents indexed successfully")
-client.close()
-print("Qdrant client closed successfully")
+
+if __name__ == "__main__":
+    index_documents()
+    client.close()
+    print("Qdrant client closed successfully")

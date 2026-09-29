@@ -14,170 +14,430 @@
         
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            color: #1f2937;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
         }
+        /* =========================
+           HEADER
+        ========================= */
         
         .header {
-            background: #111827;
+            background: linear-gradient(135deg, #111827, #1e3a8a);
             color: white;
-            padding: 20px;
-            text-align: center;
+            padding: 28px 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+        
+        .header-content {
+            max-width: 1100px;
+            margin: auto;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
         }
         
         .header h1 {
             margin: 0;
-            font-size: 26px;
+            font-size: 27px;
         }
         
         .header p {
-            margin: 8px 0 0;
-            color: #d1d5db;
+            margin: 6px 0 0;
+            color: #dbeafe;
+            font-size: 14px;
         }
+        /* =========================
+           MAIN CONTAINER
+        ========================= */
         
         .container {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 0 20px;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px 50px;
         }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        
+        .intro h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #111827;
+        }
+        
+        .intro p {
+            margin-top: 10px;
+            color: #64748b;
+        }
+        /* =========================
+           CHAT CARD
+        ========================= */
         
         .chat-box {
             background: white;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .question-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #374151;
         }
         
         .question-area {
             display: flex;
-            gap: 10px;
-            margin-top: 20px;
+            gap: 12px;
+            align-items: stretch;
         }
         
         textarea {
             flex: 1;
-            resize: none;
-            height: 60px;
-            padding: 15px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 16px;
+            resize: vertical;
+            min-height: 70px;
+            max-height: 180px;
+            padding: 15px 17px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+        
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
         
         button {
+            min-width: 130px;
             background: #2563eb;
             color: white;
             border: none;
-            padding: 0 25px;
-            border-radius: 8px;
-            font-size: 16px;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
         }
         
         button:hover {
             background: #1d4ed8;
         }
         
+        button:active {
+            transform: scale(0.98);
+        }
+        
         button:disabled {
-            background: #9ca3af;
+            background: #94a3b8;
             cursor: not-allowed;
         }
         
-        .answer {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f9fafb;
-            border-radius: 8px;
-            display: none;
-        }
-        
-        .answer h2,
-        .sources h2 {
-            margin-top: 0;
-        }
-        
-        .sources {
-            margin-top: 20px;
-        }
-        
-        .source-card {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 15px;
+        .hint {
             margin-top: 10px;
+            font-size: 13px;
+            color: #94a3b8;
         }
-        
-        .source-card strong {
-            display: block;
-            margin-bottom: 8px;
-        }
-        
-        .evidence {
-            margin-top: 10px;
-            color: #4b5563;
-            font-size: 14px;
-            line-height: 1.5;
-        }
+        /* =========================
+           LOADING
+        ========================= */
         
         .loading {
-            margin-top: 20px;
+            margin-top: 22px;
+            padding: 15px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 10px;
             display: none;
-            color: #6b7280;
+            font-size: 14px;
         }
+        
+        .spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 2px solid #bfdbfe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        /* =========================
+           ERROR
+        ========================= */
         
         .error {
             margin-top: 20px;
             padding: 15px;
-            background: #fee2e2;
-            color: #991b1b;
-            border-radius: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
             display: none;
+            font-size: 14px;
+        }
+        /* =========================
+           ANSWER
+        ========================= */
+        
+        .answer {
+            margin-top: 28px;
+            display: none;
+        }
+        
+        .answer-card {
+            background: #f8fafc;
+            border: 1px solid #dbeafe;
+            border-left: 5px solid #2563eb;
+            border-radius: 12px;
+            padding: 22px;
+        }
+        
+        .section-title {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: #111827;
+        }
+        
+        #answer {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.7;
+            color: #334155;
+        }
+        /* =========================
+           SOURCES
+        ========================= */
+        
+        .sources {
+            margin-top: 25px;
+        }
+        
+        .sources-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .source-count {
+            font-size: 12px;
+            background: #e0ecff;
+            color: #1d4ed8;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .source-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 17px;
+            margin-top: 10px;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        
+        .source-card:hover {
+            box-shadow: 0 5px 18px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+        
+        .source-document {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 7px;
+        }
+        
+        .source-chunk {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+        
+        .evidence {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        /* =========================
+           FOOTER
+        ========================= */
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        /* =========================
+           RESPONSIVE
+        ========================= */
+        
+        @media (max-width: 700px) {
+            .question-area {
+                flex-direction: column;
+            }
+            button {
+                height: 50px;
+            }
+            .chat-box {
+                padding: 20px;
+            }
+            .intro h2 {
+                font-size: 23px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="header">
-        <h1>Enterprise AI Knowledge Platform</h1>
-        <p>Ask questions about your enterprise documents</p>
-    </div>
+    <!-- HEADER -->
 
-    <div class="container">
+    <header class="header">
 
-        <div class="chat-box">
+        <div class="header-content">
 
-            <h2>Ask the AI Assistant</h2>
+            <div class="brand">
+
+                <div class="brand-icon">
+                    🤖
+                </div>
+
+                <div>
+                    <h1>Enterprise AI Knowledge Platform</h1>
+
+                    <p>
+                        Evidence-based AI assistant for enterprise documents
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN -->
+
+    <main class="container">
+
+        <div class="intro">
+
+            <h2>Ask Your Enterprise AI Assistant</h2>
 
             <p>
-                Ask a question and the system will search the available documents and provide an evidence-based answer.
+                Ask questions about your documents and receive answers backed by retrieved evidence.
             </p>
 
+        </div>
+
+
+        <!-- CHAT -->
+
+        <section class="chat-box">
+
+            <label class="question-label" for="question">
+                Your question
+            </label>
+
             <div class="question-area">
+
                 <textarea id="question" placeholder="Example: How many paid leave days do employees get?"></textarea>
 
                 <button id="askButton" onclick="askQuestion()">
-                    Ask
+                    Ask AI
                 </button>
+
             </div>
 
-            <div id="loading" class="loading">
-                🤖 AI is searching the documents and generating an answer...
+            <div class="hint">
+                💡 Tip: Ask specific questions about the available enterprise documents.
             </div>
+
+
+            <!-- LOADING -->
+
+            <div id="loading" class="loading">
+
+                <span class="spinner"></span> AI is searching documents and generating an evidence-based answer...
+
+            </div>
+
+
+            <!-- ERROR -->
 
             <div id="error" class="error"></div>
 
+
+            <!-- ANSWER -->
+
             <div id="answerSection" class="answer">
 
-                <h2>Answer</h2>
+                <div class="answer-card">
 
-                <p id="answer"></p>
+                    <h2 class="section-title">
+                        🤖 AI Answer
+                    </h2>
+
+                    <p id="answer"></p>
+
+                </div>
+
+
+                <!-- SOURCES -->
 
                 <div class="sources">
 
-                    <h2>Sources & Evidence</h2>
+                    <div class="sources-header">
+
+                        <h2 class="section-title">
+                            📚 Sources & Evidence
+                        </h2>
+
+                        <span id="sourceCount" class="source-count">
+                            0 sources
+                        </span>
+
+                    </div>
 
                     <div id="sources"></div>
 
@@ -185,31 +445,59 @@
 
             </div>
 
+        </section>
+
+
+        <div class="footer">
+
+            Enterprise AI Knowledge Platform • RAG-powered document intelligence
+
         </div>
 
-    </div>
+    </main>
+
+
+    <!-- JAVASCRIPT -->
 
     <script>
         async function askQuestion() {
 
-            const questionInput = document.getElementById("question");
-            const askButton = document.getElementById("askButton");
+            const questionInput =
+                document.getElementById("question");
 
-            const question = questionInput.value.trim();
+            const askButton =
+                document.getElementById("askButton");
+
+            const question =
+                questionInput.value.trim();
+
 
             if (!question) {
+
                 alert("Please enter a question.");
+
                 return;
             }
 
-            const loading = document.getElementById("loading");
-            const answerSection = document.getElementById("answerSection");
-            const error = document.getElementById("error");
+
+            const loading =
+                document.getElementById("loading");
+
+            const answerSection =
+                document.getElementById("answerSection");
+
+            const error =
+                document.getElementById("error");
+
 
             askButton.disabled = true;
+
             loading.style.display = "block";
+
             answerSection.style.display = "none";
+
             error.style.display = "none";
+
 
             try {
 
@@ -218,53 +506,150 @@
                     encodeURIComponent(question)
                 );
 
+
                 if (!response.ok) {
-                    throw new Error("Server returned an error.");
+
+                    throw new Error(
+                        "Server returned an error."
+                    );
+
                 }
 
-                const data = await response.json();
+
+                const data =
+                    await response.json();
+
+
+                /* =========================
+                   ANSWER
+                ========================= */
 
                 document.getElementById("answer").textContent =
-                    data.answer.replace(/^Answer:\s*/i, "");
+                    data.answer.replace(
+                        /^Answer:\s*/i,
+                        ""
+                    );
+
+
+                /* =========================
+                   SOURCES
+                ========================= */
 
                 const sourcesContainer =
                     document.getElementById("sources");
 
+
+                const sourceCount =
+                    document.getElementById("sourceCount");
+
+
                 sourcesContainer.innerHTML = "";
+
+
+                sourceCount.textContent =
+                    `${data.sources.length} ${
+                        data.sources.length === 1
+                            ? "source"
+                            : "sources"
+                    }`;
+
 
                 data.sources.forEach(source => {
 
-                    const card = document.createElement("div");
+                    const card =
+                        document.createElement("div");
 
-                    card.className = "source-card";
 
-                    card.innerHTML = `
-                        <strong>📄 ${source.document}</strong>
-                        <div>📌 Chunk: ${source.chunk_id}</div>
-                        <div class="evidence">
-                            ${source.evidence}
-                        </div>
-                    `;
+                    card.className =
+                        "source-card";
+
+
+                    const documentName =
+                        document.createElement("div");
+
+                    documentName.className =
+                        "source-document";
+
+                    documentName.textContent =
+                        `📄 ${source.document}`;
+
+
+                    const chunk =
+                        document.createElement("div");
+
+                    chunk.className =
+                        "source-chunk";
+
+                    chunk.textContent =
+                        `📌 Chunk: ${source.chunk_id}`;
+
+
+                    const evidence =
+                        document.createElement("div");
+
+                    evidence.className =
+                        "evidence";
+
+                    evidence.textContent =
+                        source.evidence;
+
+
+                    card.appendChild(documentName);
+
+                    card.appendChild(chunk);
+
+                    card.appendChild(evidence);
+
 
                     sourcesContainer.appendChild(card);
+
                 });
 
-                answerSection.style.display = "block";
+
+                answerSection.style.display =
+                    "block";
+
 
             } catch (err) {
 
                 error.textContent =
                     "Unable to get an answer. Make sure the FastAPI server is running.";
 
-                error.style.display = "block";
+                error.style.display =
+                    "block";
 
             } finally {
 
-                loading.style.display = "none";
-                askButton.disabled = false;
+                loading.style.display =
+                    "none";
+
+                askButton.disabled =
+                    false;
 
             }
+
         }
+
+
+        /* Press Ctrl + Enter to ask */
+
+        document
+            .getElementById("question")
+            .addEventListener(
+                "keydown",
+                function(event) {
+
+                    if (
+                        event.ctrlKey &&
+                        event.key === "Enter"
+                    ) {
+
+                        askQuestion();
+
+                    }
+
+                }
+            );
     </script>
 
 </body>

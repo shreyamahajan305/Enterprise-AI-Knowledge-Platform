@@ -1,30 +1,33 @@
-def chunk_text(text, chunk_size=200, overlap=50):
+def chunk_text(text, chunk_size=300, overlap_paragraphs=1):
     paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
 
     chunks = []
-    current_chunk = ""
+    current_paragraphs = []
+    current_length = 0
 
     for paragraph in paragraphs:
-        if not current_chunk:
-            current_chunk = paragraph
+        paragraph_length = len(paragraph)
 
-        elif len(current_chunk) + 2 + len(paragraph) <= chunk_size:
-            current_chunk += "\n\n" + paragraph
+        # If adding this paragraph stays within the chunk size
+        if current_paragraphs and current_length + paragraph_length + 2 <= chunk_size:
+            current_paragraphs.append(paragraph)
+            current_length += paragraph_length + 2
 
         else:
-            chunks.append(current_chunk)
+            # Save the current chunk
+            if current_paragraphs:
+                chunks.append("\n\n".join(current_paragraphs))
 
-            overlap_text = current_chunk[-overlap:]
+            # Keep the last complete paragraph as overlap
+            overlap = current_paragraphs[-overlap_paragraphs:] if current_paragraphs else []
 
-            # Move to the next complete word
-            first_space = overlap_text.find(" ")
+            current_paragraphs = overlap + [paragraph]
+            current_length = sum(len(p) for p in current_paragraphs) + (
+                2 * (len(current_paragraphs) - 1)
+            )
 
-            if first_space != -1:
-                overlap_text = overlap_text[first_space + 1:]
+    # Save the final chunk
+    if current_paragraphs:
+        chunks.append("\n\n".join(current_paragraphs))
 
-            current_chunk = overlap_text + "\n\n" + paragraph
-
-    if current_chunk:
-        chunks.append(current_chunk)
-   
     return chunks
