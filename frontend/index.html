@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Enterprise AI Knowledge Platform</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+        
+        .header {
+            background: #111827;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+        
+        .header p {
+            margin: 8px 0 0;
+            color: #d1d5db;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .chat-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .question-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        textarea {
+            flex: 1;
+            resize: none;
+            height: 60px;
+            padding: 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #1d4ed8;
+        }
+        
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .answer {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .answer h2,
+        .sources h2 {
+            margin-top: 0;
+        }
+        
+        .sources {
+            margin-top: 20px;
+        }
+        
+        .source-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .source-card strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .evidence {
+            margin-top: 10px;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .loading {
+            margin-top: 20px;
+            display: none;
+            color: #6b7280;
+        }
+        
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Enterprise AI Knowledge Platform</h1>
+        <p>Ask questions about your enterprise documents</p>
+    </div>
+
+    <div class="container">
+
+        <div class="chat-box">
+
+            <h2>Ask the AI Assistant</h2>
+
+            <p>
+                Ask a question and the system will search the available documents and provide an evidence-based answer.
+            </p>
+
+            <div class="question-area">
+                <textarea id="question" placeholder="Example: How many paid leave days do employees get?"></textarea>
+
+                <button id="askButton" onclick="askQuestion()">
+                    Ask
+                </button>
+            </div>
+
+            <div id="loading" class="loading">
+                🤖 AI is searching the documents and generating an answer...
+            </div>
+
+            <div id="error" class="error"></div>
+
+            <div id="answerSection" class="answer">
+
+                <h2>Answer</h2>
+
+                <p id="answer"></p>
+
+                <div class="sources">
+
+                    <h2>Sources & Evidence</h2>
+
+                    <div id="sources"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        async function askQuestion() {
+
+            const questionInput = document.getElementById("question");
+            const askButton = document.getElementById("askButton");
+
+            const question = questionInput.value.trim();
+
+            if (!question) {
+                alert("Please enter a question.");
+                return;
+            }
+
+            const loading = document.getElementById("loading");
+            const answerSection = document.getElementById("answerSection");
+            const error = document.getElementById("error");
+
+            askButton.disabled = true;
+            loading.style.display = "block";
+            answerSection.style.display = "none";
+            error.style.display = "none";
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:8000/ask?question=" +
+                    encodeURIComponent(question)
+                );
+
+                if (!response.ok) {
+                    throw new Error("Server returned an error.");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("answer").textContent =
+                    data.answer.replace(/^Answer:\s*/i, "");
+
+                const sourcesContainer =
+                    document.getElementById("sources");
+
+                sourcesContainer.innerHTML = "";
+
+                data.sources.forEach(source => {
+
+                    const card = document.createElement("div");
+
+                    card.className = "source-card";
+
+                    card.innerHTML = `
+                        <strong>📄 ${source.document}</strong>
+                        <div>📌 Chunk: ${source.chunk_id}</div>
+                        <div class="evidence">
+                            ${source.evidence}
+                        </div>
+                    `;
+
+                    sourcesContainer.appendChild(card);
+                });
+
+                answerSection.style.display = "block";
+
+            } catch (err) {
+
+                error.textContent =
+                    "Unable to get an answer. Make sure the FastAPI server is running.";
+
+                error.style.display = "block";
+
+            } finally {
+
+                loading.style.display = "none";
+                askButton.disabled = false;
+
+            }
+        }
+    </script>
+
+</body>
+
+</html>
