@@ -1,6 +1,6 @@
 from sentence_transformers import SentenceTransformer
 from qdrant_client import QdrantClient
-from qdrant_client.models import PointStruct
+from qdrant_client.models import PointStruct, Distance, VectorParams
 
 from app.ingestion import ingest_documents
 
@@ -26,6 +26,18 @@ def index_documents():
 
     print("Generated embeddings:", len(embeddings))
     print("Embedding dimensions:", len(embeddings[0]))
+
+    # Recreate collection to remove stale vectors
+    if client.collection_exists(COLLECTION_NAME):
+        client.delete_collection(COLLECTION_NAME)
+
+    client.create_collection(
+        collection_name=COLLECTION_NAME,
+        vectors_config=VectorParams(
+            size=len(embeddings[0]),
+            distance=Distance.COSINE
+        )
+    )
 
     points = []
 
