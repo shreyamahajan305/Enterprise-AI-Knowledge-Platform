@@ -1,3 +1,4 @@
+
 import sys
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from app.rag_pipeline import answer_question
 
 
 test_cases = [
+    # Company Policy Tests
     {
         "question": "How many paid leave days do employees get?",
         "expected": "18",
@@ -17,11 +19,43 @@ test_cases = [
         "expected": "18",
     },
     {
+        "question": "How many unused leave days can be carried into the next year?",
+        "expected": "5",
+    },
+    {
+        "question": "How many working days before planned leave should employees submit a request?",
+        "expected": "3",
+    },
+    {
+        "question": "Where should employees submit their leave requests?",
+        "expected": "employee portal",
+    },
+
+    # Java Checklist Tests
+    {
         "question": "What topics are covered in Week 5 of the Java checklist?",
         "expected": "Collections",
     },
     {
+        "question": "What topics are covered in Week 10 of the Java checklist?",
+        "expected": "JDBC",
+    },
+    {
+        "question": "What is covered in Week 8 of the Java checklist?",
+        "expected": "Multithreading",
+    },
+    {
+        "question": "What is covered in Week 12 of the Java checklist?",
+        "expected": "Mini projects",
+    },
+
+    # Unknown / Out-of-Scope Tests
+    {
         "question": "What is the company work from home policy?",
+        "expected": "I don't know based on the provided documents.",
+    },
+    {
+        "question": "What is the employee salary policy?",
         "expected": "I don't know based on the provided documents.",
     },
 ]

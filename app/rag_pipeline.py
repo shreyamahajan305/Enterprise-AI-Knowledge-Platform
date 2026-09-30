@@ -9,10 +9,10 @@ def answer_question(question, top_k=3):
 
     # Retrieve relevant chunks using semantic + keyword retrieval
     candidates = hybrid_retrieve(
-        question,
-        chunks,
-        top_k=top_k
-    )
+    question,
+    chunks,
+    top_k=5
+)
 
     # Rerank the retrieved candidates
     # We keep the top 3 instead of only 1 so the LLM
@@ -20,7 +20,7 @@ def answer_question(question, top_k=3):
     reranked_chunks = rerank_results(
         question,
         candidates,
-        top_k=3
+        top_k=5
     )
 
     # Generate the final answer using the retrieved evidence
