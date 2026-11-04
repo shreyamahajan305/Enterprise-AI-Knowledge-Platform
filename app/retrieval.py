@@ -77,26 +77,22 @@ def keyword_retrieve(query, chunks, top_k=5):
     ]
 
 
-# ==========================================
-# 4. Hybrid Retrieval
-# ==========================================
+# 
+def hybrid_retrieve(query, chunks, top_k=10):
 
-def hybrid_retrieve(query, chunks, top_k=5):
-
-    # Retrieve semantic results
+    # Retrieve more semantic candidates
     semantic_results = retrieve_documents(
         query,
         top_k=top_k
     )
 
-    # Retrieve keyword results
+    # Retrieve more keyword candidates
     keyword_results = keyword_retrieve(
         query,
         chunks,
         top_k=top_k
     )
 
-    # Combine unique chunks
     combined_chunks = {}
 
     # Add semantic results
@@ -129,9 +125,8 @@ def hybrid_retrieve(query, chunks, top_k=5):
 
         combined_chunks[chunk_id]["keyword_score"] += 1
 
-    # Return all unique candidates.
-    # Reranking will determine their final order.
     return list(combined_chunks.values())
+
 
 
 # ==========================================

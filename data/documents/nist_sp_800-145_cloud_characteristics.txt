@@ -1,0 +1,14 @@
+python -c "from app.rag_pipeline import answer_question; r=answer_question('What are the main concepts explained in CN Unit 5?'); print('\nANSWER:',r['answer']); print('\nSOURCES:'); [print(s['document'],s['chunk_id']) for s in r['sources']]"NIST SP 800-145: Five Essential Characteristics of Cloud Computing
+
+According to the National Institute of Standards and Technology (NIST), SP 800-145 identifies these five essential characteristics of cloud computing:
+
+1. On-demand self-service: Consumers can provision computing capabilities as needed without requiring human interaction with each service provider.
+2. Broad network access: Capabilities are available over a network through standard mechanisms and can be accessed by different client platforms.
+3. Resource pooling: Provider resources serve multiple consumers using a shared pool, with resources assigned and reassigned as demand changes.
+4. Rapid elasticity: Capabilities can be provisioned and released quickly, sometimes automatically, to match demand.
+5. Measured service: Resource use is monitored, controlled, and reported, providing transparency for both provider and consumer.
+
+These five terms are the NIST essential characteristics. Related phrases such as virtualization, pay-as-you-use pricing, and minimal management effort may describe cloud computing, but they are not substitutes for the five-item NIST list.
+
+Source: NIST Special Publication 800-145, The NIST Definition of Cloud Computing.
+https://csrc.nist.gov/pubs/sp/800/145/final
