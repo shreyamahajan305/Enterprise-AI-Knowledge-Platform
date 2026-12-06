@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.rag_pipeline import answer_question
-from app.index_documents import index_documents
+from app.incremental_indexer import index_single_document
 
 
 app = FastAPI(
@@ -54,11 +54,9 @@ def ask_question(question: str):
 
     result = answer_question(question)
 
-    # Format source citations
     citations = []
 
     for index, source in enumerate(result.get("sources", []), start=1):
-
         citations.append({
             "citation_number": index,
             "document": source["document"],
@@ -84,6 +82,12 @@ async def upload_document(file: UploadFile = File(...)):
 
     file_path = DOCUMENT_FOLDER / Path(file.filename).name
 
+    if file_path.suffix.lower() not in [".pdf", ".txt"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF and TXT files are supported."
+        )
+
     file_content = await file.read()
 
     if not file_content:
@@ -94,7 +98,14 @@ async def upload_document(file: UploadFile = File(...)):
 
     file_path.write_bytes(file_content)
 
-    index_documents()
+    try:
+        index_single_document(file_path)
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Document indexing failed: {str(e)}"
+        )
 
     return {
         "message": "Document uploaded and indexed successfully",

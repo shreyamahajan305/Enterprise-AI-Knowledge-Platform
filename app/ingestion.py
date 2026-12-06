@@ -43,3 +43,32 @@ def ingest_documents(data_folder="data/documents"):
             })
 
     return chunks
+
+def ingest_single_document(file_path):
+    file_path = Path(file_path)
+
+    if not file_path.exists():
+        raise FileNotFoundError(f"Document not found: {file_path}")
+
+    if file_path.suffix.lower() == ".txt":
+        text = file_path.read_text(encoding="utf-8")
+
+    elif file_path.suffix.lower() == ".pdf":
+        text = extract_text_from_pdf(file_path)
+
+    else:
+        raise ValueError("Only PDF and TXT files are supported.")
+
+    if not text.strip():
+        raise ValueError("Document contains no extractable text.")
+
+    document_chunks = chunk_text(text)
+
+    return [
+        {
+            "chunk_id": f"{file_path.name}_{index}",
+            "document_name": file_path.name,
+            "chunk_text": chunk
+        }
+        for index, chunk in enumerate(document_chunks)
+    ]

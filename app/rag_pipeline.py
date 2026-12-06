@@ -1,7 +1,7 @@
 
 import re
 
-from app.ingestion import ingest_documents
+
 from app.retrieval import hybrid_retrieve, rerank_results
 from app.generation import generate_answer
 
@@ -103,13 +103,10 @@ def select_relevant_sources(answer, reranked_chunks):
 
 
 def answer_question(question, top_k=5):
-
-    chunks = ingest_documents()
-
+    
     candidates = hybrid_retrieve(
         question,
-        chunks,
-        top_k=5
+        top_k=10
     )
 
     reranked_chunks = rerank_results(

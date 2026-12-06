@@ -16,3 +16,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 data/qdrant/
+
+app/retrieval_backup.py
+app/retrieval_before_cleanup.py
+
+data/documents/CC Unit 1.pdf
+data/documents/UNIT 1 CN.pdf
+data/documents/UNIT 2 CN.pdf
+data/documents/cn unit 5.pdf
+data/documents/Unit 5_SRS.pdf

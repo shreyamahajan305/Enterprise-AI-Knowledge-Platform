@@ -1,8 +1,8 @@
 
+import re
+
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from qdrant_client import QdrantClient
-
-from app.ingestion import ingest_documents
 
 
 # ==========================================
@@ -27,7 +27,35 @@ def close_qdrant():
 
 
 # ==========================================
-# 2. Semantic Retrieval
+# 2. Text Cleaning and Tokenization
+# ==========================================
+
+STOP_WORDS = {
+    "a", "an", "the", "is", "are", "was", "were",
+    "do", "does", "did", "what", "which", "who",
+    "how", "many", "much", "in", "on", "at", "to",
+    "for", "of", "and", "or", "but", "with", "by",
+    "from", "about", "as", "it", "this", "that",
+    "these", "those", "their", "they", "you", "your",
+    "get", "can", "could", "would", "should"
+}
+
+
+def tokenize(text):
+
+    words = re.findall(
+        r"\b[a-zA-Z0-9]+\b",
+        text.lower()
+    )
+
+    return {
+        word for word in words
+        if word not in STOP_WORDS and len(word) > 1
+    }
+
+
+# ==========================================
+# 3. Semantic Retrieval
 # ==========================================
 
 def retrieve_documents(query, top_k=5):
@@ -44,58 +72,78 @@ def retrieve_documents(query, top_k=5):
 
 
 # ==========================================
-# 3. Keyword Retrieval
+# 4. Keyword Retrieval from Qdrant
 # ==========================================
 
-def keyword_retrieve(query, chunks, top_k=5):
+def keyword_retrieve(query, top_k=5):
 
-    query_words = set(query.lower().split())
+    query_words = tokenize(query)
 
     scored_chunks = []
+    offset = None
 
-    for chunk in chunks:
+    while True:
 
-        chunk_words = set(
-            chunk["chunk_text"].lower().split()
+        records, offset = client.scroll(
+            collection_name=COLLECTION_NAME,
+            limit=100,
+            offset=offset,
+            with_payload=True,
+            with_vectors=False
         )
 
-        score = len(
-            query_words.intersection(chunk_words)
-        )
+        for record in records:
 
-        scored_chunks.append((score, chunk))
+            payload = record.payload
+
+            chunk_text = payload["chunk_text"]
+            chunk_words = tokenize(chunk_text)
+
+            matched_words = query_words.intersection(
+                chunk_words
+            )
+
+            score = len(matched_words)
+
+            if score > 0:
+
+                scored_chunks.append({
+                    "chunk_id": payload["chunk_id"],
+                    "document_name": payload["document_name"],
+                    "chunk_text": chunk_text,
+                    "semantic_score": 0.0,
+                    "keyword_score": score
+                })
+
+        if offset is None:
+            break
 
     scored_chunks.sort(
-        key=lambda item: item[0],
+        key=lambda item: item["keyword_score"],
         reverse=True
     )
 
-    return [
-        chunk
-        for score, chunk in scored_chunks[:top_k]
-        if score > 0
-    ]
+    return scored_chunks[:top_k]
 
 
-# 
-def hybrid_retrieve(query, chunks, top_k=10):
+# ==========================================
+# 5. Hybrid Retrieval
+# ==========================================
 
-    # Retrieve more semantic candidates
+def hybrid_retrieve(query, top_k=10):
+
     semantic_results = retrieve_documents(
         query,
         top_k=top_k
     )
 
-    # Retrieve more keyword candidates
     keyword_results = keyword_retrieve(
         query,
-        chunks,
         top_k=top_k
     )
 
     combined_chunks = {}
 
-    # Add semantic results
     for result in semantic_results:
 
         chunk_id = result.payload["chunk_id"]
@@ -108,7 +156,6 @@ def hybrid_retrieve(query, chunks, top_k=10):
             "keyword_score": 0
         }
 
-    # Add keyword results
     for chunk in keyword_results:
 
         chunk_id = chunk["chunk_id"]
@@ -123,14 +170,15 @@ def hybrid_retrieve(query, chunks, top_k=10):
                 "keyword_score": 0
             }
 
-        combined_chunks[chunk_id]["keyword_score"] += 1
+        combined_chunks[chunk_id]["keyword_score"] += (
+            chunk["keyword_score"]
+        )
 
     return list(combined_chunks.values())
 
 
-
 # ==========================================
-# 5. Reranking
+# 6. Reranking
 # ==========================================
 
 def rerank_results(query, candidates, top_k=3):
@@ -138,77 +186,72 @@ def rerank_results(query, candidates, top_k=3):
     if not candidates:
         return []
 
-    # Prepare query and document pairs
     pairs = [
         (query, candidate["chunk_text"])
         for candidate in candidates
     ]
 
-    # Calculate relevance scores
     scores = reranker.predict(pairs)
 
     print("Reranker scores:", scores)
 
-    # Attach scores to candidates
     for candidate, score in zip(candidates, scores):
 
         candidate["rerank_score"] = float(score)
 
-    # Sort by relevance score
     candidates.sort(
         key=lambda item: item["rerank_score"],
         reverse=True
     )
 
-    # Return the highest-ranked candidates
     return candidates[:top_k]
 
 
 # ==========================================
-# 6. Test Hybrid Retrieval
+# 7. Test Hybrid Retrieval
 # ==========================================
 
 if __name__ == "__main__":
 
     question = "How many paid leave days do employees get?"
 
-    chunks = ingest_documents()
+    try:
 
-    print("\n========== HYBRID RETRIEVAL ==========")
+        print("\n========== HYBRID RETRIEVAL ==========")
 
-    hybrid_results = hybrid_retrieve(
-        question,
-        chunks,
-        top_k=5
-    )
+        hybrid_results = hybrid_retrieve(
+            question,
+            top_k=5
+        )
 
-    print(
-        "Number of hybrid candidates:",
-        len(hybrid_results)
-    )
+        print(
+            "Number of hybrid candidates:",
+            len(hybrid_results)
+        )
 
-    print("\n========== RERANKING ==========")
+        print("\n========== RERANKING ==========")
 
-    reranked_results = rerank_results(
-        question,
-        hybrid_results,
-        top_k=3
-    )
+        reranked_results = rerank_results(
+            question,
+            hybrid_results,
+            top_k=3
+        )
 
-    print(
-        "Number of reranked results:",
-        len(reranked_results)
-    )
+        print(
+            "Number of reranked results:",
+            len(reranked_results)
+        )
 
-    for result in reranked_results:
+        for result in reranked_results:
 
-        print("\nChunk ID:", result["chunk_id"])
-        print("Document:", result["document_name"])
-        print("Semantic Score:", result["semantic_score"])
-        print("Keyword Score:", result["keyword_score"])
-        print("Rerank Score:", result["rerank_score"])
-        print("Chunk:", result["chunk_text"])
+            print("\nChunk ID:", result["chunk_id"])
+            print("Document:", result["document_name"])
+            print("Semantic Score:", result["semantic_score"])
+            print("Keyword Score:", result["keyword_score"])
+            print("Rerank Score:", result["rerank_score"])
+            print("Chunk:", result["chunk_text"])
 
-    close_qdrant()
+    finally:
 
-    print("\nQdrant client closed successfully")
+        close_qdrant()
+        print("\nQdrant client closed successfully")
