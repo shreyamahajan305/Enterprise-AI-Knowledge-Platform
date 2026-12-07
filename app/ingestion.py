@@ -10,7 +10,7 @@ def load_documents(data_folder="data/documents"):
     for file_path in Path(data_folder).iterdir():
 
         if file_path.suffix.lower() == ".txt":
-            text = file_path.read_text(encoding="utf-8")
+            text = file_path.read_text(encoding="utf-8-sig")
 
         elif file_path.suffix.lower() == ".pdf":
             text = extract_text_from_pdf(file_path)
@@ -51,7 +51,7 @@ def ingest_single_document(file_path):
         raise FileNotFoundError(f"Document not found: {file_path}")
 
     if file_path.suffix.lower() == ".txt":
-        text = file_path.read_text(encoding="utf-8")
+        text = file_path.read_text(encoding="utf-8-sig")
 
     elif file_path.suffix.lower() == ".pdf":
         text = extract_text_from_pdf(file_path)
