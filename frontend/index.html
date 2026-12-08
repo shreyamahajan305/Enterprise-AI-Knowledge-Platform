@@ -89,6 +89,79 @@
         /* =========================
            CHAT CARD
         ========================= */
+        /* =========================
+   DOCUMENT UPLOAD
+========================= */
+        
+        .upload-box {
+            background: white;
+            border-radius: 18px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .upload-title {
+            margin: 0 0 10px;
+            color: #111827;
+            font-size: 20px;
+        }
+        
+        .upload-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+        
+        .upload-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .upload-controls input[type="file"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: inherit;
+        }
+        
+        .upload-status {
+            display: none;
+            margin-top: 16px;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        
+        .upload-success {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .upload-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        
+        @media (max-width: 600px) {
+            .upload-box {
+                padding: 20px;
+            }
+            .upload-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .upload-controls button {
+                min-height: 48px;
+            }
+        }
         
         .chat-box {
             background: white;
@@ -394,6 +467,33 @@
             </div>
 
 
+
+            <!-- DOCUMENT UPLOAD -->
+
+            <section class="upload-box">
+
+                <h2 class="upload-title">Upload Your Documents</h2>
+
+                <p class="upload-description">
+                    Upload PDF or TXT files to add new knowledge to your Enterprise AI Assistant.
+                </p>
+
+                <div class="upload-controls">
+
+                    <input type="file" id="documentFile" accept=".pdf,.txt,application/pdf,text/plain">
+
+                    <button type="button" id="uploadButton" onclick="uploadDocument()">
+            Upload Document
+        </button>
+
+                </div>
+
+                <div id="uploadStatus" class="upload-status"></div>
+
+            </section>
+
+
+
             <!-- LOADING -->
 
             <div id="loading" class="loading">
@@ -460,6 +560,80 @@
     <!-- JAVASCRIPT -->
 
     <script>
+        async function uploadDocument() {
+
+            const fileInput = document.getElementById("documentFile");
+            const uploadButton = document.getElementById("uploadButton");
+            const uploadStatus = document.getElementById("uploadStatus");
+
+            const file = fileInput.files[0];
+
+            uploadStatus.style.display = "none";
+            uploadStatus.className = "upload-status";
+
+            if (!file) {
+                uploadStatus.textContent = "Please select a PDF or TXT file.";
+                uploadStatus.classList.add("upload-error");
+                uploadStatus.style.display = "block";
+                return;
+            }
+
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            if (!["pdf", "txt"].includes(extension)) {
+                uploadStatus.textContent = "Only PDF and TXT files are supported.";
+                uploadStatus.classList.add("upload-error");
+                uploadStatus.style.display = "block";
+                return;
+            }
+
+            if (file.size === 0) {
+                uploadStatus.textContent = "The selected file is empty.";
+                uploadStatus.classList.add("upload-error");
+                uploadStatus.style.display = "block";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            uploadButton.disabled = true;
+            uploadButton.textContent = "Uploading...";
+
+            uploadStatus.textContent = "Uploading and indexing your document...";
+            uploadStatus.style.display = "block";
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8000/upload", {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Document upload failed.");
+                }
+
+                uploadStatus.textContent =
+                    "Success! " + data.message +
+                    " You can now ask questions about it.";
+
+                uploadStatus.classList.add("upload-success");
+                fileInput.value = "";
+
+            } catch (err) {
+                uploadStatus.textContent = "Upload failed: " + err.message;
+                uploadStatus.classList.add("upload-error");
+
+            } finally {
+                uploadButton.disabled = false;
+                uploadButton.textContent = "Upload Document";
+            }
+        }
+
         async function askQuestion() {
 
             const questionInput =
